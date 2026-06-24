@@ -1,0 +1,6 @@
+CREATE DATABASE IF NOT EXISTS db_volvo_generos;
+CREATE DATABASE IF NOT EXISTS db_volvo_plataformas;
+CREATE DATABASE IF NOT EXISTS db_volvo_videojuegos;
+CREATE DATABASE IF NOT EXISTS db_volvo_estudios;
+CREATE DATABASE IF NOT EXISTS db_volvo_usuarios;
+CREATE DATABASE IF NOT EXISTS db_volvo_resenas;

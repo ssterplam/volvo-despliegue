@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  # 0. BASE DE DATOS MYSQL
+  db-mysql:
+    image: mysql:8.0
+    container_name: db_volvo_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - volvo-network
+
+  # 1. MICROSERVICIO DE GÉNEROS
+  generos-service:
+    build: ../microservicio-genero/microservicio-genero
+    container_name: msvc-generos
+    ports:
+      - "8081:8081"
+    depends_on:
+      - db-mysql
+    networks:
+      - volvo-network
+
+  # 2. MICROSERVICIO DE PLATAFORMAS
+  plataformas-service:
+    build: ../microservicio-plataforma/microservicio-plataforma
+    container_name: msvc-plataformas
+    ports:
+      - "8082:8082"
+    depends_on:
+      - db-mysql
+    networks:
+      - volvo-network
+
+  # 3. MICROSERVICIO DE VIDEOJUEGOS
+  videojuegos-service:
+    build: ../microservicio-juegos/microservicio-juegos
+    container_name: msvc-videojuegos
+    ports:
+      - "8083:8083"
+    depends_on:
+      - db-mysql
+    networks:
+      - volvo-network
+
+  # 4. MICROSERVICIO DE ESTUDIOS
+  estudios-service:
+    build: ../microservicio-estudio/microservicio-estudio
+    container_name: msvc-estudios
+    ports:
+      - "8084:8084"
+    depends_on:
+      - db-mysql
+    networks:
+      - volvo-network
+
+  # 5. MICROSERVICIO DE USUARIOS
+  usuarios-service:
+    build: ../usuarios-microservicio/usuarios-microservicio
+    container_name: msvc-usuarios
+    ports:
+      - "8085:8085"
+    depends_on:
+      - db-mysql
+    networks:
+      - volvo-network
+
+  # 6. MICROSERVICIO DE RESEÑAS
+  resenas-service:
+    build: ../resenas-microservicio/resenas-microservicio
+    container_name: msvc-resenas
+    ports:
+      - "8086:8086"
+    depends_on:
+      - db-mysql
+    networks:
+      - volvo-network
+
+  # 7. API GATEWAY
+  api-gateway:
+    build: ../APIGateway-microservicio/APIGateway-microservicio
+    container_name: msvc-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - generos-service
+      - plataformas-service
+      - videojuegos-service
+      - estudios-service
+      - usuarios-service
+      - resenas-service
+    networks:
+      - volvo-network
+
+volumes:
+  mysql_data:
+
+networks:
+  volvo-network:
+    driver: bridge
